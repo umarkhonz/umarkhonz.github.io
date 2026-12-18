@@ -1,0 +1,27 @@
+name: Jamoa rasmlari
+on:
+  push:
+    branches: [master]
+    paths: ['tools/rasmlar.py', 'tools/rasm_postlar.txt', '.github/workflows/rasmlar.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: rasmlar, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install requests pillow
+      - run: python tools/rasmlar.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add uzbminifutbol/rasmlar uzbminifutbol/rasmlar.json
+          git commit -m "Jamoa rasmlarini yangilash" || exit 0
+          git pull --rebase origin master
+          git push origin HEAD:master
