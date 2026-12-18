@@ -91,6 +91,18 @@ dialog::backdrop{background:rgba(4,10,30,.7)}
 .btn.g{background:var(--bg);color:var(--ink)}
 .opp{border:0;background:none;padding:0;color:var(--link);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 #load{padding:40px 0;color:var(--mut);text-align:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);border-radius:14px;padding:4px;margin:14px 0 4px}
+.seg button{border:0;border-radius:10px;min-height:44px;background:none;font-weight:600;cursor:pointer;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.yr{font:800 18px Archivo,sans-serif;margin:18px 0 8px;color:var(--mut)}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ph{border:0;padding:0;margin:0;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line);cursor:pointer;display:grid;text-align:left}
+.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:linear-gradient(135deg,var(--blue),var(--deep))}
+.ph span{font-size:13px;color:var(--mut);padding:6px 10px;font-weight:600}
+.pbig{background:#000;display:grid;place-items:center;position:relative}
+.pbig img{max-width:100%;max-height:72vh;display:block}
+.nv{position:absolute;top:50%;margin-top:-24px;border:0;width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;cursor:pointer}
+.nv svg{width:22px;height:22px}.nv.p{left:8px}.nv.n{right:8px}
 </style>
 </head>
 <body>
@@ -99,7 +111,7 @@ dialog::backdrop{background:rgba(4,10,30,.7)}
     <svg class="lg" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff"/><path d="M20 9l7 5-3 8h-8l-3-8z" fill="#1546c9"/><path d="M20 9V3M27 14l6-2M24 22l4 7M16 22l-4 7M13 14l-6-2" stroke="#1546c9" stroke-width="2.4" stroke-linecap="round"/><circle cx="20" cy="20" r="18" fill="none" stroke="#ff5a1f" stroke-width="3"/></svg>
     <h1 id="title">UzbMiniFutbol</h1>
   </div>
-  <div id="view"><p id="load">Videolar yuklanmoqda...</p></div>
+  <div id="view"><p id="load">Yuklanmoqda...</p></div>
 </div>
 <nav class="tabs" aria-label="Bo'limlar"><div class="in">
   <a href="#jamoalar" data-v="jamoalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Jamoalar</a>
@@ -120,7 +132,7 @@ const MO=['yan','fev','mar','apr','may','iyun','iyul','avg','sen','okt','noy','d
 const fmtD=d=>d?`${+d.slice(4,6)} ${MO[+d.slice(2,4)-1]||''} 20${d.slice(0,2)}`:'';
 const COL=['#1546c9','#ff5a1f','#0f8a5f','#c8102e','#6b2fb3','#0aa6b5','#e0a400','#3b3b3b','#d6336c','#2a6fdb'];
 const ic={star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>',starO:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>',back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg>',play:'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>'};
-let T=[],M=[],O=[],by=[],q='',sort='count',filt='all',favs=[];
+let T=[],M=[],O=[],by=[],P=[],PH=[],tab='v',cur=null,q='',sort='count',filt='all',favs=[];
 try{favs=JSON.parse(localStorage.getItem('uzm-favs')||'[]');sort=localStorage.getItem('uzm-sort')||'count'}catch(e){}
 const save=()=>{try{localStorage.setItem('uzm-favs',JSON.stringify(favs));localStorage.setItem('uzm-sort',sort)}catch(e){}};
 
@@ -133,7 +145,7 @@ function res(m,ti){
 }
 function rec(ti){let w=0,d=0,l=0;for(const m of by[ti]){if(!m[3])continue;const [a,b]=m[3].split('p')[0].split('-');if(a===b)d++;else if(res(m,ti).r==='W')w++;else l++}return{w,d,l}}
 const folder=i=>`<span class="fi" style="--c:${COL[i%COL.length]}" data-t="${i}"><span>${esc(T[i][0])}</span></span>`;
-const teamRow=i=>{const f=favs.includes(i);return `<div class="t">${folder(i)}<b data-t="${i}">${esc(T[i])}<small>${(r=>`${r.w} g'alaba, ${r.d} durang, ${r.l} mag'lubiyat`)(rec(i))}</small></b><span class="n" data-t="${i}">${by[i].length}</span><button class="star" data-fav="${i}" aria-pressed="${f}" aria-label="Sevimlilarga qo'shish">${f?ic.star:ic.starO}</button></div>`};
+const teamRow=i=>{const f=favs.includes(i);return `<div class="t">${folder(i)}<b data-t="${i}">${esc(T[i])}<small>${by[i].length?(r=>`${r.w} g'alaba, ${r.d} durang, ${r.l} mag'lubiyat`)(rec(i)):'Faqat rasmlar'}${P[i].length?` · ${P[i].length} rasm`:''}</small></b><span class="n" data-t="${i}">${by[i].length||P[i].length}</span><button class="star" data-fav="${i}" aria-pressed="${f}" aria-label="Sevimlilarga qo'shish">${f?ic.star:ic.starO}</button></div>`};
 function vid(m,ti){
   const x=ti==null?null:res(m,ti);
   const title=ti==null?`${esc(T[m[1]])} va ${esc(T[m[2]])}`:`${esc(T[ti])} va ${esc(T[m[1]===ti?m[2]:m[1]])}`;
@@ -152,9 +164,9 @@ function vTeams(){
   setBar('UzbMiniFutbol',false);tabs('jamoalar');
   const s=q.trim().toUpperCase().replace(/[‘’`ʻʼ]/g,"'");
   let idx=T.map((_,i)=>i).filter(i=>!s||T[i].includes(s));
-  idx.sort(sort==='az'?(a,b)=>T[a].localeCompare(T[b]):(a,b)=>by[b].length-by[a].length||T[a].localeCompare(T[b]));
+  idx.sort(sort==='az'?(a,b)=>T[a].localeCompare(T[b]):(a,b)=>by[b].length-by[a].length||P[b].length-P[a].length||T[a].localeCompare(T[b]));
   const shown=idx.slice(0,s?idx.length:120);
-  view.innerHTML=(s?'':`<div class="hero"><p>Kanaldagi barcha o'yinlar jamoalar bo'yicha papkalarda.</p><div class="hs"><div><b>${T.length}</b><span>jamoa</span></div><div><b>${M.length.toLocaleString('uz')}</b><span>o'yin</span></div></div></div>`)+
+  view.innerHTML=(s?'':`<div class="hero"><p>Kanaldagi barcha o'yinlar jamoalar bo'yicha papkalarda.</p><div class="hs"><div><b>${T.length}</b><span>jamoa</span></div><div><b>${M.length.toLocaleString('uz')}</b><span>o'yin</span></div>${PH.length?`<div><b>${PH.length.toLocaleString('uz')}</b><span>rasm</span></div>`:''}</div></div>`)+
   `<main><input class="search" id="q" type="search" placeholder="Jamoa qidirish" value="${esc(q)}" aria-label="Jamoa qidirish">
   <div class="chips" role="group" aria-label="Tartib"><button data-sort="count" aria-pressed="${sort==='count'}">Ko'p o'yin</button><button data-sort="az" aria-pressed="${sort==='az'}">A dan Z gacha</button></div>
   <p class="note">${idx.length} ta jamoa${!s&&idx.length>shown.length?`, birinchi ${shown.length} tasi ko'rsatilgan. Qolganini qidiruvdan toping.`:''}</p>
@@ -164,9 +176,24 @@ function vTeam(ti){
   setBar(T[ti],true);tabs('jamoalar');
   const r=rec(ti),tot=r.w+r.d+r.l||1,f=favs.includes(ti);
   const list=by[ti].filter(m=>filt==='all'||(res(m,ti)||{}).r===filt);
-  view.innerHTML=`<div class="th"><div class="wdl"><div><b>${by[ti].length}</b><span>video</span></div><div><b>${r.w}</b><span>g'alaba</span></div><div><b>${r.d}</b><span>durang</span></div><div><b>${r.l}</b><span>mag'lubiyat</span></div><button class="star" data-fav="${ti}" aria-pressed="${f}" style="color:${f?'var(--or)':'#fff'};margin-left:auto" aria-label="Sevimlilarga qo'shish">${f?ic.star:ic.starO}</button></div><div class="rb" aria-hidden="true"><i style="width:${r.w/tot*100}%;background:var(--win)"></i><i style="width:${r.d/tot*100}%;background:var(--draw)"></i><i style="width:${r.l/tot*100}%;background:var(--loss)"></i></div></div>
-  <main><div class="chips" role="group" aria-label="Natija">${[['all','Hammasi'],['W',"G'alaba"],['D','Durang'],['L',"Mag'lubiyat"]].map(([k,l])=>`<button data-f="${k}" aria-pressed="${filt===k}">${l}</button>`).join('')}</div>
-  <div class="vl">${list.map(m=>vid(m,ti)).join('')||'<p class="empty">Bu bo\'limda o\'yin yo\'q.</p>'}</div></main>`;
+  const np=P[ti].length,nv=by[ti].length,t=!nv?'r':!np?'v':tab;
+  view.innerHTML=`<div class="th"><div class="wdl"><div><b>${by[ti].length}</b><span>video</span></div>${np?`<div><b>${np}</b><span>rasm</span></div>`:''}<div><b>${r.w}</b><span>g'alaba</span></div><div><b>${r.d}</b><span>durang</span></div><div><b>${r.l}</b><span>mag'lubiyat</span></div><button class="star" data-fav="${ti}" aria-pressed="${f}" style="color:${f?'var(--or)':'#fff'};margin-left:auto" aria-label="Sevimlilarga qo'shish">${f?ic.star:ic.starO}</button></div><div class="rb" aria-hidden="true"><i style="width:${r.w/tot*100}%;background:var(--win)"></i><i style="width:${r.d/tot*100}%;background:var(--draw)"></i><i style="width:${r.l/tot*100}%;background:var(--loss)"></i></div></div>
+  <main>${np&&nv?`<div class="seg" role="group" aria-label="Bo'lim"><button data-tab="v" aria-pressed="${t==='v'}">Videolar (${nv})</button><button data-tab="r" aria-pressed="${t==='r'}">Rasmlar (${np})</button></div>`:''}
+  ${t==='r'?photoGrid(ti):`<div class="chips" role="group" aria-label="Natija">${[['all','Hammasi'],['W',"G'alaba"],['D','Durang'],['L',"Mag'lubiyat"]].map(([k,l])=>`<button data-f="${k}" aria-pressed="${filt===k}">${l}</button>`).join('')}</div>
+  <div class="vl">${list.map(m=>vid(m,ti)).join('')||'<p class="empty">Bu bo\'limda o\'yin yo\'q.</p>'}</div>`}</main>`;
+}
+const yr=y=>`20${String(y).padStart(2,'0')}-yil`;
+function photoGrid(ti){
+  let h='',last=null;
+  P[ti].forEach((x,j)=>{if(x[1]!==last){if(last!==null)h+='</div>';h+=`<h3 class="yr">${yr(x[1])}</h3><div class="pg">`;last=x[1]}
+    h+=`<button class="ph" data-ph="${ti}:${j}"><img loading="lazy" alt="${esc(T[ti])}, ${yr(x[1])}" src="rasmlar/k/${x[2]}_${x[3]}.jpg"><span>${yr(x[1])}</span></button>`});
+  return h?h+'</div><p class="note" style="margin:16px 0">Rasmlar Telegram kanaldan: t.me/uzbminifutbol</p>':'<p class="empty">Rasm yo\'q.</p>';
+}
+function showPh(ti,j){
+  const L=P[ti],x=L[j];if(!x)return;cur=[ti,j];
+  const d=$('dlg'),url=`https://t.me/UZBminiFutboL/${x[2]}`;
+  d.innerHTML=`<div class="pbig"><img src="rasmlar/${x[2]}_${x[3]}.jpg" alt="${esc(T[ti])}, ${yr(x[1])}">${j>0?`<button class="nv p" data-nav="-1" aria-label="Oldingi">${ic.back}</button>`:''}${j<L.length-1?`<button class="nv n" data-nav="1" aria-label="Keyingi" style="transform:scaleX(-1)">${ic.back}</button>`:''}</div><div class="pd"><h3>${esc(T[ti])}</h3><p class="note">${yr(x[1])} · ${j+1} / ${L.length}</p><div class="btns"><a class="btn o" href="${url}" data-ext>Telegramda ochish</a><button class="btn g" id="cls">Yopish</button></div></div>`;
+  if(!d.open)d.showModal();
 }
 function vNew(){
   setBar('Yangi videolar',false);tabs('yangi');
@@ -206,19 +233,24 @@ if(inTg)tg.BackButton.onClick(back);
 document.addEventListener('click',e=>{
   const ext=e.target.closest('a[data-ext]');
   if(ext){if(inTg){e.preventDefault();tg.openLink(ext.href)}else{ext.target='_blank';ext.rel='noopener'}return}
-  const t=e.target.closest('[data-t],[data-fav],[data-f],[data-sort],[data-play],#cls,#bk');if(!t)return;
+  const t=e.target.closest('[data-t],[data-fav],[data-f],[data-sort],[data-play],[data-tab],[data-ph],[data-nav],#cls,#bk');if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;route();return}
+  if(t.dataset.ph){const [a,b]=t.dataset.ph.split(':').map(Number);showPh(a,b);return}
+  if(t.dataset.nav){showPh(cur[0],cur[1]+ +t.dataset.nav);return}
   if(t.id==='cls'){closeDlg();return}
   if(t.id==='bk'){back();return}
   if(t.dataset.fav!==undefined){const i=+t.dataset.fav;favs=favs.includes(i)?favs.filter(x=>x!==i):[...favs,i];save();try{tg?.HapticFeedback?.selectionChanged()}catch(x){}const y=scrollY;route();scrollTo(0,y);return}
   if(t.dataset.f){filt=t.dataset.f;route();return}
   if(t.dataset.sort){sort=t.dataset.sort;save();route();return}
   if(t.dataset.play){play(t.dataset.play,t.dataset.title,t.dataset.ti);return}
-  if(t.dataset.t!==undefined){filt='all';location.hash='jamoa-'+t.dataset.t;scrollTo(0,0)}
+  if(t.dataset.t!==undefined){filt='all';tab='v';location.hash='jamoa-'+t.dataset.t;scrollTo(0,0)}
 });
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;vTeams();const i=$('q');i.focus();i.setSelectionRange(q.length,q.length)}});
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
-fetch('videolar.json').then(r=>r.json()).then(d=>{
-  T=d.t;M=d.m;O=d.o;by=T.map(()=>[]);
+Promise.all([fetch('videolar.json').then(r=>r.json()),fetch('rasmlar.json').then(r=>r.ok?r.json():{n:[],r:[]}).catch(()=>({n:[],r:[]}))]).then(([d,rs])=>{
+  T=d.t.concat(rs.n);M=d.m;O=d.o;by=T.map(()=>[]);P=T.map(()=>[]);
+  for(const x of rs.r)for(let k=0;k<x[3];k++){const e=[x[0],x[1],x[2],k];P[x[0]]?.push(e);PH.push(e)}
+  for(const L of P)L.sort((a,b)=>b[1]-a[1]||b[2]-a[2]||a[3]-b[3]);
   for(const m of M){by[m[1]].push(m);if(m[2]!==m[1])by[m[2]].push(m)}
   route();
 }).catch(()=>{view.innerHTML='<p class="empty">Videolar ro\'yxatini yuklab bo\'lmadi. Internetni tekshirib, qayta oching.</p>'});
