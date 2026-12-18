@@ -1,0 +1,16 @@
+{
+  "name": "UzbMiniFutbol",
+  "short_name": "UzbMiniFutbol",
+  "description": "Mini-futbol o'yinlari jamoalar bo'yicha",
+  "lang": "uz",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef2fb",
+  "theme_color": "#1546c9",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UzbMiniFutbol</title>
+<meta name="claude:search" content="UzbMiniFutbol is a phone app for an Uzbek mini-football YouTube channel, in Uzbek. Match videos are sorted into a folder per team; people search teams, star favourites, see the latest videos and play a match inside the app. Blue and orange app with a bottom tab bar, video thumbnails and a player sheet, built to run as a Telegram Mini App or an installable web app.">
+<meta name="theme-color" content="#1546c9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2fb,#060d22);--card:light-dark(#fff,#0f1a3a);--ink:light-dark(#0a1433,#eef2ff);--mut:light-dark(#56617f,#9aa6c8);--line:light-dark(#dde3f2,#1d2a52);--blue:#1546c9;--deep:#0d2f8f;--or:#ff5a1f;--win:#12a150;--loss:#e8132f;--draw:#7d869e;--link:light-dark(#1546c9,#8eaaff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.app{max-width:760px;margin:0 auto;min-height:100%;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.bar{position:sticky;top:0;z-index:4;background:var(--blue);color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;display:flex;align-items:center;gap:10px}
+.bar h1{font-size:22px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar svg.lg{width:32px;height:32px;flex:none}
+.ib{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:12px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;flex:none}
+.ib svg{width:22px;height:22px}
+.hero{background:var(--blue);color:#fff;padding:4px 16px 20px}
+.hero p{margin:0;opacity:.9;font-size:15px}
+.hs{display:flex;gap:28px;margin-top:12px}
+.hs b{display:block;font:800 26px Archivo,sans-serif}
+.hs span{font-size:13px;opacity:.85}
+main{padding:0 16px}
+.search{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);min-height:48px;margin:14px 0 4px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.chips button{flex:none;border:0;border-radius:999px;padding:9px 14px;min-height:42px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-weight:600;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.note{font-size:13px;color:var(--mut);margin:4px 0}
+h2{font-size:24px;margin:20px 0 10px}
+.tl{background:var(--card);border-radius:16px;box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.t{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;align-items:center;gap:12px;padding:10px 8px 10px 14px;border-top:1px solid var(--line);min-height:64px}
+.t:first-child{border-top:0}
+.t .go{display:contents;cursor:pointer}
+.fi{width:44px;height:36px;position:relative;cursor:pointer}
+.fi::before{content:"";position:absolute;left:0;top:0;width:20px;height:8px;border-radius:4px 4px 0 0;background:var(--c,var(--blue))}
+.fi::after{content:"";position:absolute;left:0;top:5px;right:0;bottom:0;border-radius:3px 8px 8px 8px;background:var(--c,var(--blue))}
+.fi span{position:absolute;z-index:1;left:0;right:0;top:10px;text-align:center;color:#fff;font:800 13px Archivo,sans-serif}
+.t b{font-weight:600;overflow-wrap:anywhere;cursor:pointer}
+.t b small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.t .n{font:800 18px Archivo,sans-serif;color:var(--mut);cursor:pointer}
+.star{border:0;background:none;width:44px;height:44px;cursor:pointer;color:var(--mut);display:grid;place-items:center}
+.star svg{width:22px;height:22px}
+.star[aria-pressed=true]{color:var(--or)}
+.th{background:var(--blue);color:#fff;padding:6px 16px 20px}
+.th .wdl{display:flex;gap:22px;flex-wrap:wrap}
+.th .wdl b{display:block;font:800 26px Archivo,sans-serif}
+.th .wdl span{font-size:13px;opacity:.85}
+.rb{display:flex;height:10px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.2);margin-top:14px}
+.rb i{display:block;height:100%}
+.vl{display:grid;gap:12px;padding:12px 0}
+.v{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;background:var(--card);border-radius:14px;box-shadow:0 0 0 1px var(--line);overflow:hidden;border:0;padding:0;text-align:left;cursor:pointer;width:100%}
+.v .th2{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,var(--blue),var(--deep));align-self:stretch}
+.v .th2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.v .th2 .pl{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center}
+.v .th2 .pl svg{width:16px;height:16px;fill:#fff;margin-left:2px}
+.v .bd{padding:10px 12px 10px 0;display:grid;gap:4px;align-content:center}
+.v .vs{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.v .mt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.sc{font:800 14px Archivo,sans-serif;padding:2px 8px;border-radius:7px;color:#fff}
+.W{background:var(--win)}.L{background:var(--loss)}.D{background:var(--draw)}.N{background:var(--line);color:var(--mut)}
+@media(min-width:560px){.v{grid-template-columns:200px minmax(0,1fr)}}
+.empty{padding:36px 8px;color:var(--mut);text-align:center}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:760px;margin:0 auto}
+nav.tabs a{display:grid;justify-items:center;gap:2px;padding:8px 2px 10px;min-height:60px;color:var(--mut);text-decoration:none;font-size:12px;font-weight:600}
+nav.tabs svg{width:24px;height:24px}
+nav.tabs a[aria-current=page]{color:var(--link)}
+dialog{border:0;padding:0;width:min(720px,100%);max-width:100%;margin:auto auto 0;border-radius:20px 20px 0 0;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(4,10,30,.7)}
+@media(min-width:760px){dialog{margin:auto;border-radius:20px}}
+.pv{aspect-ratio:16/9;background:#000}
+.pv iframe{width:100%;height:100%;border:0;display:block}
+.pd{padding:16px;display:grid;gap:12px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.pd h3{font-size:20px;overflow-wrap:anywhere}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:12px;min-height:48px;font-weight:600;cursor:pointer;text-decoration:none;display:grid;place-items:center;padding:0 12px;text-align:center}
+.btn.o{background:var(--or);color:#fff}
+.btn.g{background:var(--bg);color:var(--ink)}
+.opp{border:0;background:none;padding:0;color:var(--link);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#load{padding:40px 0;color:var(--mut);text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar" id="bar">
+    <svg class="lg" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff"/><path d="M20 9l7 5-3 8h-8l-3-8z" fill="#1546c9"/><path d="M20 9V3M27 14l6-2M24 22l4 7M16 22l-4 7M13 14l-6-2" stroke="#1546c9" stroke-width="2.4" stroke-linecap="round"/><circle cx="20" cy="20" r="18" fill="none" stroke="#ff5a1f" stroke-width="3"/></svg>
+    <h1 id="title">UzbMiniFutbol</h1>
+  </div>
+  <div id="view"><p id="load">Videolar yuklanmoqda...</p></div>
+</div>
+<nav class="tabs" aria-label="Bo'limlar"><div class="in">
+  <a href="#jamoalar" data-v="jamoalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Jamoalar</a>
+  <a href="#yangi" data-v="yangi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Yangi</a>
+  <a href="#sevimli" data-v="sevimli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>Sevimlilar</a>
+  <a href="#boshqa" data-v="boshqa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Boshqa</a>
+</div></nav>
+<dialog id="dlg" aria-label="Video"></dialog>
+<script>
+{
+const tg=window.Telegram?.WebApp;
+const inTg=!!(tg&&tg.initData!==undefined&&tg.platform&&tg.platform!=='unknown');
+if(inTg){tg.ready();tg.expand();try{tg.setHeaderColor('#1546c9');tg.setBackgroundColor(tg.colorScheme==='dark'?'#060d22':'#eef2fb')}catch(e){}document.documentElement.dataset.theme=tg.colorScheme}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+const view=$('view');
+const MO=['yan','fev','mar','apr','may','iyun','iyul','avg','sen','okt','noy','dek'];
+const fmtD=d=>d?`${+d.slice(4,6)} ${MO[+d.slice(2,4)-1]||''} 20${d.slice(0,2)}`:'';
+const COL=['#1546c9','#ff5a1f','#0f8a5f','#c8102e','#6b2fb3','#0aa6b5','#e0a400','#3b3b3b','#d6336c','#2a6fdb'];
+const ic={star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>',starO:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>',back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg>',play:'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>'};
+let T=[],M=[],O=[],by=[],q='',sort='count',filt='all',favs=[];
+try{favs=JSON.parse(localStorage.getItem('uzm-favs')||'[]');sort=localStorage.getItem('uzm-sort')||'count'}catch(e){}
+const save=()=>{try{localStorage.setItem('uzm-favs',JSON.stringify(favs));localStorage.setItem('uzm-sort',sort)}catch(e){}};
+
+function res(m,ti){
+  if(!m[3])return null;
+  const [main,pen]=m[3].split('p');const [h,a]=main.split('-').map(Number);
+  const home=m[1]===ti,my=home?h:a,op=home?a:h;let r=my>op?'W':my<op?'L':'D',ps='';
+  if(pen){const [ph,pa]=pen.split('-').map(Number);const mp=home?ph:pa,o2=home?pa:ph;ps=` (pen ${mp}:${o2})`;if(r==='D')r=mp>o2?'W':'L'}
+  return{r,s:`${my}:${op}`+ps};
+}
+function rec(ti){let w=0,d=0,l=0;for(const m of by[ti]){if(!m[3])continue;const [a,b]=m[3].split('p')[0].split('-');if(a===b)d++;else if(res(m,ti).r==='W')w++;else l++}return{w,d,l}}
+const folder=i=>`<span class="fi" style="--c:${COL[i%COL.length]}" data-t="${i}"><span>${esc(T[i][0])}</span></span>`;
+const teamRow=i=>{const f=favs.includes(i);return `<div class="t">${folder(i)}<b data-t="${i}">${esc(T[i])}<small>${(r=>`${r.w} g'alaba, ${r.d} durang, ${r.l} mag'lubiyat`)(rec(i))}</small></b><span class="n" data-t="${i}">${by[i].length}</span><button class="star" data-fav="${i}" aria-pressed="${f}" aria-label="Sevimlilarga qo'shish">${f?ic.star:ic.starO}</button></div>`};
+function vid(m,ti){
+  const x=ti==null?null:res(m,ti);
+  const title=ti==null?`${esc(T[m[1]])} va ${esc(T[m[2]])}`:`${esc(T[ti])} va ${esc(T[m[1]===ti?m[2]:m[1]])}`;
+  const sc=ti==null?(m[3]?`<span class="sc N">${esc(m[3].replace('-',':').replace(/p(\d+)-(\d+)/,' (pen $1:$2)'))}</span>`:''):(x?`<span class="sc ${x.r}">${esc(x.s)}</span>`:'');
+  return `<button class="v" data-play="${esc(m[0])}" data-ti="${ti==null?'':ti}"><span class="th2"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${encodeURIComponent(m[0])}/mqdefault.jpg" onerror="this.remove()"><span class="pl">${ic.play}</span></span><span class="bd"><span class="vs">${title}</span><span class="mt">${sc}<span>${fmtD(m[4])}</span></span></span></button>`;
+}
+function setBar(title,back){
+  $('title').textContent=title;
+  const b=$('bk');if(b)b.remove();
+  if(inTg){back?tg.BackButton.show():tg.BackButton.hide();return}
+  if(back){const btn=document.createElement('button');btn.className='ib';btn.id='bk';btn.setAttribute('aria-label','Orqaga');btn.innerHTML=ic.back;$('bar').prepend(btn)}
+}
+function tabs(v){document.querySelectorAll('nav.tabs a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+
+function vTeams(){
+  setBar('UzbMiniFutbol',false);tabs('jamoalar');
+  const s=q.trim().toUpperCase().replace(/[‘’`ʻʼ]/g,"'");
+  let idx=T.map((_,i)=>i).filter(i=>!s||T[i].includes(s));
+  idx.sort(sort==='az'?(a,b)=>T[a].localeCompare(T[b]):(a,b)=>by[b].length-by[a].length||T[a].localeCompare(T[b]));
+  const shown=idx.slice(0,s?idx.length:120);
+  view.innerHTML=(s?'':`<div class="hero"><p>Kanaldagi barcha o'yinlar jamoalar bo'yicha papkalarda.</p><div class="hs"><div><b>${T.length}</b><span>jamoa</span></div><div><b>${M.length.toLocaleString('uz')}</b><span>o'yin</span></div></div></div>`)+
+  `<main><input class="search" id="q" type="search" placeholder="Jamoa qidirish" value="${esc(q)}" aria-label="Jamoa qidirish">
+  <div class="chips" role="group" aria-label="Tartib"><button data-sort="count" aria-pressed="${sort==='count'}">Ko'p o'yin</button><button data-sort="az" aria-pressed="${sort==='az'}">A dan Z gacha</button></div>
+  <p class="note">${idx.length} ta jamoa${!s&&idx.length>shown.length?`, birinchi ${shown.length} tasi ko'rsatilgan. Qolganini qidiruvdan toping.`:''}</p>
+  <div class="tl">${shown.map(teamRow).join('')||'<p class="empty">Bunday jamoa topilmadi.</p>'}</div></main>`;
+}
+function vTeam(ti){
+  setBar(T[ti],true);tabs('jamoalar');
+  const r=rec(ti),tot=r.w+r.d+r.l||1,f=favs.includes(ti);
+  const list=by[ti].filter(m=>filt==='all'||(res(m,ti)||{}).r===filt);
+  view.innerHTML=`<div class="th"><div class="wdl"><div><b>${by[ti].length}</b><span>video</span></div><div><b>${r.w}</b><span>g'alaba</span></div><div><b>${r.d}</b><span>durang</span></div><div><b>${r.l}</b><span>mag'lubiyat</span></div><button class="star" data-fav="${ti}" aria-pressed="${f}" style="color:${f?'var(--or)':'#fff'};margin-left:auto" aria-label="Sevimlilarga qo'shish">${f?ic.star:ic.starO}</button></div><div class="rb" aria-hidden="true"><i style="width:${r.w/tot*100}%;background:var(--win)"></i><i style="width:${r.d/tot*100}%;background:var(--draw)"></i><i style="width:${r.l/tot*100}%;background:var(--loss)"></i></div></div>
+  <main><div class="chips" role="group" aria-label="Natija">${[['all','Hammasi'],['W',"G'alaba"],['D','Durang'],['L',"Mag'lubiyat"]].map(([k,l])=>`<button data-f="${k}" aria-pressed="${filt===k}">${l}</button>`).join('')}</div>
+  <div class="vl">${list.map(m=>vid(m,ti)).join('')||'<p class="empty">Bu bo\'limda o\'yin yo\'q.</p>'}</div></main>`;
+}
+function vNew(){
+  setBar('Yangi videolar',false);tabs('yangi');
+  view.innerHTML=`<main><h2>Oxirgi yuklangan o'yinlar</h2><div class="vl">${M.slice(0,60).map(m=>vid(m,null)).join('')}</div></main>`;
+}
+function vFav(){
+  setBar('Sevimlilar',false);tabs('sevimli');
+  if(!favs.length){view.innerHTML=`<main><p class="empty">Hali sevimli jamoa yo'q. Jamoalar ro'yxatida yulduzchani bosing, o'sha jamoaning yangi o'yinlari shu yerda chiqadi.</p></main>`;return}
+  const ms=M.filter(m=>favs.includes(m[1])||favs.includes(m[2])).slice(0,40);
+  view.innerHTML=`<main><h2>Jamoalarim</h2><div class="tl">${favs.filter(i=>T[i]).map(teamRow).join('')}</div><h2>Ularning oxirgi o'yinlari</h2><div class="vl">${ms.map(m=>vid(m,favs.includes(m[1])?m[1]:m[2])).join('')}</div></main>`;
+}
+function vOther(){
+  setBar('Boshqa videolar',false);tabs('boshqa');
+  view.innerHTML=`<main><h2>Marosimlar, mashg'ulotlar va boshqalar</h2><div class="vl">${O.map(([id,t])=>`<button class="v" data-play="${esc(id)}" data-title="${esc(t)}"><span class="th2"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg" onerror="this.remove()"><span class="pl">${ic.play}</span></span><span class="bd"><span class="vs">${esc(t)}</span></span></button>`).join('')}</div>
+  <p class="note" style="margin:18px 0">Kanal: <a href="https://www.youtube.com/@uzbminifutbol" data-ext style="color:var(--link)">youtube.com/@uzbminifutbol</a></p></main>`;
+}
+function play(id,title,ti){
+  const d=$('dlg'),url='https://www.youtube.com/watch?v='+encodeURIComponent(id);
+  const m=M.find(x=>x[0]===id);
+  let head=title?esc(title):'',meta='';
+  if(m){head=`${esc(T[m[1]])} va ${esc(T[m[2]])}`;meta=`<p class="note">${m[3]?'Hisob '+esc(m[3].replace('-',':').replace(/p(\d+)-(\d+)/,' (pen $1:$2)'))+'. ':''}${fmtD(m[4])}</p><p class="note">Papkalar: <button class="opp" data-t="${m[1]}">${esc(T[m[1]])}</button>, <button class="opp" data-t="${m[2]}">${esc(T[m[2]])}</button></p>`}
+  d.innerHTML=`<div class="pv"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Video"></iframe></div><div class="pd"><h3>${head}</h3>${meta}<div class="btns"><a class="btn o" href="${url}" data-ext>YouTube'da ochish</a><button class="btn g" id="cls">Yopish</button></div></div>`;
+  d.showModal();
+}
+function closeDlg(){const d=$('dlg');if(d.open){d.close();d.innerHTML=''}}
+$('dlg').addEventListener('close',()=>{$('dlg').innerHTML=''});
+
+function route(){
+  closeDlg();
+  const h=location.hash.slice(1);
+  if(/^jamoa-\d+$/.test(h)&&T[+h.slice(6)])vTeam(+h.slice(6));
+  else if(h==='yangi')vNew();else if(h==='sevimli')vFav();else if(h==='boshqa')vOther();
+  else vTeams();
+}
+const back=()=>{history.length>1?history.back():location.hash='jamoalar'};
+if(inTg)tg.BackButton.onClick(back);
+document.addEventListener('click',e=>{
+  const ext=e.target.closest('a[data-ext]');
+  if(ext){if(inTg){e.preventDefault();tg.openLink(ext.href)}else{ext.target='_blank';ext.rel='noopener'}return}
+  const t=e.target.closest('[data-t],[data-fav],[data-f],[data-sort],[data-play],#cls,#bk');if(!t)return;
+  if(t.id==='cls'){closeDlg();return}
+  if(t.id==='bk'){back();return}
+  if(t.dataset.fav!==undefined){const i=+t.dataset.fav;favs=favs.includes(i)?favs.filter(x=>x!==i):[...favs,i];save();try{tg?.HapticFeedback?.selectionChanged()}catch(x){}const y=scrollY;route();scrollTo(0,y);return}
+  if(t.dataset.f){filt=t.dataset.f;route();return}
+  if(t.dataset.sort){sort=t.dataset.sort;save();route();return}
+  if(t.dataset.play){play(t.dataset.play,t.dataset.title,t.dataset.ti);return}
+  if(t.dataset.t!==undefined){filt='all';location.hash='jamoa-'+t.dataset.t;scrollTo(0,0)}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;vTeams();const i=$('q');i.focus();i.setSelectionRange(q.length,q.length)}});
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+fetch('videolar.json').then(r=>r.json()).then(d=>{
+  T=d.t;M=d.m;O=d.o;by=T.map(()=>[]);
+  for(const m of M){by[m[1]].push(m);if(m[2]!==m[1])by[m[2]].push(m)}
+  route();
+}).catch(()=>{view.innerHTML='<p class="empty">Videolar ro\'yxatini yuklab bo\'lmadi. Internetni tekshirib, qayta oching.</p>'});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
