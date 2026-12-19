@@ -74,7 +74,7 @@ h2{font-size:24px;margin:20px 0 10px}
 @media(min-width:560px){.v{grid-template-columns:200px minmax(0,1fr)}}
 .empty{padding:36px 8px;color:var(--mut);text-align:center}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav.tabs .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:760px;margin:0 auto}
+nav.tabs .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:760px;margin:0 auto}
 nav.tabs a{display:grid;justify-items:center;gap:2px;padding:8px 2px 10px;min-height:60px;color:var(--mut);text-decoration:none;font-size:12px;font-weight:600}
 nav.tabs svg{width:24px;height:24px}
 nav.tabs a[aria-current=page]{color:var(--link)}
@@ -98,6 +98,7 @@ dialog::backdrop{background:rgba(4,10,30,.7)}
 .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .ph{border:0;padding:0;margin:0;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line);cursor:pointer;display:grid;text-align:left}
 .ph img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:linear-gradient(135deg,var(--blue),var(--deep))}
+.pt{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 14px 8px 8px;border:0;border-top:1px solid var(--line);background:none;width:100%;text-align:left;cursor:pointer;min-height:64px}.pt:first-child{border-top:0}.pt img{width:64px;height:48px;border-radius:8px;object-fit:cover;background:var(--line)}.pt b{font-weight:600;overflow-wrap:anywhere}.pt b small{display:block;font-weight:400;font-size:13px;color:var(--mut)}.pt .n{font:800 18px Archivo,sans-serif;color:var(--mut)}
 .ph span{font-size:13px;color:var(--mut);padding:6px 10px;font-weight:600}
 .pbig{background:#000;display:grid;place-items:center;position:relative}
 .pbig img{max-width:100%;max-height:72vh;display:block}
@@ -116,6 +117,7 @@ dialog::backdrop{background:rgba(4,10,30,.7)}
 <nav class="tabs" aria-label="Bo'limlar"><div class="in">
   <a href="#jamoalar" data-v="jamoalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Jamoalar</a>
   <a href="#yangi" data-v="yangi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Yangi</a>
+  <a href="#rasmlar" data-v="rasmlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>Rasmlar</a>
   <a href="#sevimli" data-v="sevimli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>Sevimlilar</a>
   <a href="#boshqa" data-v="boshqa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Boshqa</a>
 </div></nav>
@@ -195,6 +197,15 @@ function showPh(ti,j){
   d.innerHTML=`<div class="pbig"><img src="rasmlar/${x[2]}_${x[3]}.jpg" alt="${esc(T[ti])}, ${yr(x[1])}">${j>0?`<button class="nv p" data-nav="-1" aria-label="Oldingi">${ic.back}</button>`:''}${j<L.length-1?`<button class="nv n" data-nav="1" aria-label="Keyingi" style="transform:scaleX(-1)">${ic.back}</button>`:''}</div><div class="pd"><h3>${esc(T[ti])}</h3><p class="note">${yr(x[1])} · ${j+1} / ${L.length}</p><div class="btns"><a class="btn o" href="${url}" data-ext>Telegramda ochish</a><button class="btn g" id="cls">Yopish</button></div></div>`;
   if(!d.open)d.showModal();
 }
+function vPhotos(){
+  setBar('Jamoa rasmlari',false);tabs('rasmlar');
+  const s=q.trim().toUpperCase().replace(/[‘’`ʻʼ]/g,"'");
+  const idx=T.map((_,i)=>i).filter(i=>P[i].length&&(!s||T[i].includes(s))).sort((a,b)=>P[b].length-P[a].length||T[a].localeCompare(T[b]));
+  const tc=T.filter((_,i)=>P[i].length).length;
+  view.innerHTML=(s?'':`<div class="hero"><p>Telegram kanaldagi jamoa rasmlari, yili bilan.</p><div class="hs"><div><b>${PH.length.toLocaleString('uz')}</b><span>rasm</span></div><div><b>${tc}</b><span>jamoa</span></div></div></div>`)+
+  `<main><input class="search" id="q" type="search" placeholder="Jamoa qidirish" value="${esc(q)}" aria-label="Jamoa qidirish">
+  <div class="tl" style="margin-top:10px">${idx.map(i=>{const x=P[i][0],ys=[...new Set(P[i].map(e=>e[1]))];return `<button class="pt" data-tr="${i}"><img loading="lazy" alt="" src="rasmlar/k/${x[2]}_${x[3]}.jpg"><b>${esc(T[i])}<small>${ys.map(y=>'20'+String(y).padStart(2,'0')).join(', ')}</small></b><span class="n">${P[i].length}</span></button>`}).join('')||'<p class="empty">Rasm topilmadi.</p>'}</div></main>`;
+}
 function vNew(){
   setBar('Yangi videolar',false);tabs('yangi');
   view.innerHTML=`<main><h2>Oxirgi yuklangan o'yinlar</h2><div class="vl">${M.slice(0,60).map(m=>vid(m,null)).join('')}</div></main>`;
@@ -225,7 +236,7 @@ function route(){
   closeDlg();
   const h=location.hash.slice(1);
   if(/^jamoa-\d+$/.test(h)&&T[+h.slice(6)])vTeam(+h.slice(6));
-  else if(h==='yangi')vNew();else if(h==='sevimli')vFav();else if(h==='boshqa')vOther();
+  else if(h==='yangi')vNew();else if(h==='rasmlar')vPhotos();else if(h==='sevimli')vFav();else if(h==='boshqa')vOther();
   else vTeams();
 }
 const back=()=>{history.length>1?history.back():location.hash='jamoalar'};
@@ -233,7 +244,8 @@ if(inTg)tg.BackButton.onClick(back);
 document.addEventListener('click',e=>{
   const ext=e.target.closest('a[data-ext]');
   if(ext){if(inTg){e.preventDefault();tg.openLink(ext.href)}else{ext.target='_blank';ext.rel='noopener'}return}
-  const t=e.target.closest('[data-t],[data-fav],[data-f],[data-sort],[data-play],[data-tab],[data-ph],[data-nav],#cls,#bk');if(!t)return;
+  const t=e.target.closest('[data-t],[data-fav],[data-f],[data-sort],[data-play],[data-tab],[data-ph],[data-tr],[data-nav],#cls,#bk');if(!t)return;
+  if(t.dataset.tr){filt='all';tab='r';location.hash='jamoa-'+t.dataset.tr;scrollTo(0,0);return}
   if(t.dataset.tab){tab=t.dataset.tab;route();return}
   if(t.dataset.ph){const [a,b]=t.dataset.ph.split(':').map(Number);showPh(a,b);return}
   if(t.dataset.nav){showPh(cur[0],cur[1]+ +t.dataset.nav);return}
@@ -245,9 +257,9 @@ document.addEventListener('click',e=>{
   if(t.dataset.play){play(t.dataset.play,t.dataset.title,t.dataset.ti);return}
   if(t.dataset.t!==undefined){filt='all';tab='v';location.hash='jamoa-'+t.dataset.t;scrollTo(0,0)}
 });
-document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;vTeams();const i=$('q');i.focus();i.setSelectionRange(q.length,q.length)}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;location.hash==='#rasmlar'?vPhotos():vTeams();const i=$('q');i.focus();i.setSelectionRange(q.length,q.length)}});
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
-Promise.all([fetch('videolar.json').then(r=>r.json()),fetch('rasmlar.json').then(r=>r.ok?r.json():{n:[],r:[]}).catch(()=>({n:[],r:[]}))]).then(([d,rs])=>{
+Promise.all([fetch('videolar.json',{cache:'no-cache'}).then(r=>r.json()),fetch('rasmlar.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{n:[],r:[]}).catch(()=>({n:[],r:[]}))]).then(([d,rs])=>{
   T=d.t.concat(rs.n);M=d.m;O=d.o;by=T.map(()=>[]);P=T.map(()=>[]);
   for(const x of rs.r)for(let k=0;k<x[3];k++){const e=[x[0],x[1],x[2],k];P[x[0]]?.push(e);PH.push(e)}
   for(const L of P)L.sort((a,b)=>b[1]-a[1]||b[2]-a[2]||a[3]-b[3]);
